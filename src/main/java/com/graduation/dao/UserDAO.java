@@ -17,8 +17,13 @@ public class UserDAO extends BaseDAO {
      * @return 用户对象，不存在则返回null
      */
     public User findByUsernameAndPassword(String username, String password) throws SQLException {
+        System.out.println("========== UserDAO.findByUsernameAndPassword ==========");
+        System.out.println("用户名: " + username);
+        System.out.println("密码(MD5): " + password);
         String sql = "SELECT * FROM user WHERE username = ? AND password = ?";
-        return executeQueryOne(sql, new Object[]{username, password}, User.class);
+        User user = executeQueryOne(sql, new Object[]{username, password}, User.class);
+        System.out.println("查询结果: " + (user != null ? "找到用户 [" + user.getRealName() + "]" : "用户不存在"));
+        return user;
     }
 
     /**

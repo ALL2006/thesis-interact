@@ -38,7 +38,22 @@ public class DBUtil {
      * 获取数据库连接
      */
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(url, username, password);
+        System.out.println("========== 数据库连接 ==========");
+        System.out.println("URL: " + url);
+        System.out.println("用户名: " + username);
+        System.out.println("密码: " + (password != null && password.isEmpty() ? "(空)" : "(***" + password.length() + "字符***)"));
+        try {
+            Connection conn = DriverManager.getConnection(url, username, password);
+            System.out.println("数据库连接成功！");
+            return conn;
+        } catch (SQLException e) {
+            System.out.println("========== 数据库连接失败 ==========");
+            System.out.println("错误代码: " + e.getErrorCode());
+            System.out.println("SQL状态: " + e.getSQLState());
+            System.out.println("错误消息: " + e.getMessage());
+            e.printStackTrace(System.out);
+            throw e;
+        }
     }
 
     /**

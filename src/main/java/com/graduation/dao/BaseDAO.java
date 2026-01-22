@@ -27,6 +27,11 @@ public class BaseDAO {
         ResultSet rs = null;
 
         try {
+            System.out.println("========== 执行SQL查询 ==========");
+            System.out.println("SQL: " + sql);
+            System.out.println("参数: " + java.util.Arrays.toString(params));
+            System.out.println("返回类型: " + clazz.getName());
+
             conn = DBUtil.getConnection();
             pstmt = conn.prepareStatement(sql);
 
@@ -38,6 +43,7 @@ public class BaseDAO {
             }
 
             rs = pstmt.executeQuery();
+            System.out.println("SQL执行成功，开始解析结果集...");
 
             // 映射结果集到对象
             ResultSetMetaData metaData = rs.getMetaData();
@@ -64,7 +70,12 @@ public class BaseDAO {
                 }
                 list.add(obj);
             }
+            System.out.println("查询完成，返回 " + list.size() + " 条记录");
         } catch (Exception e) {
+            System.out.println("========== SQL查询异常 ==========");
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
             throw new SQLException("查询失败: " + e.getMessage(), e);
         } finally {
             DBUtil.close(conn, pstmt, rs);

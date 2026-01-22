@@ -77,9 +77,17 @@ public class AuthServlet extends HttpServlet {
         }
 
         try {
+            System.out.println("========== 登录请求开始 ==========");
+            System.out.println("用户名: " + username);
+            System.out.println("密码长度: " + (password != null ? password.length() : 0));
+
             // 查询用户
             String encryptedPassword = MD5Util.encrypt(password);
+            System.out.println("加密后密码: " + encryptedPassword);
+
+            System.out.println("开始查询数据库...");
             User user = userDAO.findByUsernameAndPassword(username, encryptedPassword);
+            System.out.println("查询结果: " + (user != null ? "找到用户 - " + user.getRealName() + " (" + user.getRole() + ")" : "未找到用户"));
 
             if (user != null) {
                 // 登录成功，保存用户信息到session
@@ -88,6 +96,8 @@ public class AuthServlet extends HttpServlet {
                 session.setAttribute("username", user.getUsername());
                 session.setAttribute("realName", user.getRealName());
                 session.setAttribute("role", user.getRole());
+
+                System.out.println("登录成功，准备跳转到: " + user.getRole() + " 首页");
 
                 // 根据角色跳转到不同页面
                 switch (user.getRole()) {
@@ -105,11 +115,16 @@ public class AuthServlet extends HttpServlet {
                 }
             } else {
                 // 登录失败
+                System.out.println("登录失败：用户名或密码错误");
                 request.setAttribute("error", "用户名或密码错误");
                 request.getRequestDispatcher("/pages/login.jsp").forward(request, response);
             }
+            System.out.println("========== 登录请求结束 ==========");
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("========== 登录异常 ==========");
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
             request.setAttribute("error", "登录失败：" + e.getMessage());
             request.getRequestDispatcher("/pages/login.jsp").forward(request, response);
         }
