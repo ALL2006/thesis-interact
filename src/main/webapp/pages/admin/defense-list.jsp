@@ -76,27 +76,38 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <c:forEach var="defense" items="${defenseList}">
-                            <tr>
-                                <td>${defense.projectId}</td>
-                                <td>${defense.studentId}</td>
-                                <td>${defense.defenseDate}</td>
-                                <td>${defense.defenseTime}</td>
-                                <td>${defense.defenseRoom}</td>
-                                <td>${defense.score}</td>
-                                <td>
-                                    <span class="badge badge-${defense.status}">
-                                        ${defense.status == 'scheduled' ? '已安排' : defense.status == 'completed' ? '已完成' : '缺席'}
-                                    </span>
-                                </td>
-                                <td>
-                                    <c:if test="${defense.status == 'scheduled'}">
-                                        <a href="${pageContext.request.contextPath}/defense/score?id=${defense.defenseId}" class="btn btn-sm btn-success">录入成绩</a>
-                                    </c:if>
-                                    <a href="${pageContext.request.contextPath}/defense/detail?id=${defense.defenseId}" class="btn btn-sm btn-primary">查看</a>
-                                </td>
-                            </tr>
-                        </c:forEach>
+                        <c:choose>
+                            <c:when test="${empty defenseList}">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 40px; color: #999;">
+                                        暂无答辩数据
+                                    </td>
+                                </tr>
+                            </c:when>
+                            <c:otherwise>
+                                <c:forEach var="defense" items="${defenseList}">
+                                    <tr>
+                                        <td>${defense.projectId}</td>
+                                        <td>${empty defense.studentName ? defense.studentId : defense.studentName}</td>
+                                        <td>${defense.defenseDate}</td>
+                                        <td>${defense.defenseTime}</td>
+                                        <td>${defense.defenseRoom}</td>
+                                        <td>${defense.score}</td>
+                                        <td>
+                                            <span class="badge badge-${defense.status}">
+                                                ${defense.status == 'scheduled' ? '已安排' : defense.status == 'completed' ? '已完成' : '缺席'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <c:if test="${defense.status == 'scheduled'}">
+                                                <a href="${pageContext.request.contextPath}/defense/score?id=${defense.defenseId}" class="btn btn-sm btn-success">录入成绩</a>
+                                            </c:if>
+                                            <a href="${pageContext.request.contextPath}/defense/detail?id=${defense.defenseId}" class="btn btn-sm btn-primary">查看</a>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                            </c:otherwise>
+                        </c:choose>
                     </tbody>
                 </table>
             </div>

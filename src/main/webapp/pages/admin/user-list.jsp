@@ -78,21 +78,32 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <c:forEach var="user" items="${users}">
-                            <tr>
-                                <td>${user.userId}</td>
-                                <td>${user.username}</td>
-                                <td>${user.realName}</td>
-                                <td><span class="badge badge-${user.role}">${user.role == 'admin' ? '管理员' : user.role == 'teacher' ? '教师' : '学生'}</span></td>
-                                <td>${user.major}</td>
-                                <td>${user.className}</td>
-                                <td>${user.phone}</td>
-                                <td>${user.email}</td>
-                                <td>
-                                    <a href="${pageContext.request.contextPath}/user/detail?id=${user.userId}" class="btn btn-sm btn-primary">查看</a>
-                                </td>
-                            </tr>
-                        </c:forEach>
+                        <c:choose>
+                            <c:when test="${empty users}">
+                                <tr>
+                                    <td colspan="9" style="text-align: center; padding: 40px; color: #999;">
+                                        暂无用户数据
+                                    </td>
+                                </tr>
+                            </c:when>
+                            <c:otherwise>
+                                <c:forEach var="user" items="${users}">
+                                    <tr>
+                                        <td>${user.userId}</td>
+                                        <td>${user.username}</td>
+                                        <td>${user.realName}</td>
+                                        <td><span class="badge badge-${user.role}">${user.role == 'admin' ? '管理员' : user.role == 'teacher' ? '教师' : '学生'}</span></td>
+                                        <td>${user.major}</td>
+                                        <td>${user.className}</td>
+                                        <td>${user.phone}</td>
+                                        <td>${user.email}</td>
+                                        <td>
+                                            <a href="${pageContext.request.contextPath}/user/detail?id=${user.userId}" class="btn btn-sm btn-primary">查看</a>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                            </c:otherwise>
+                        </c:choose>
                     </tbody>
                 </table>
 

@@ -73,22 +73,33 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <c:forEach var="selection" items="${selections}">
-                            <tr>
-                                <td>${selection.projectId}</td>
-                                <td>课题标题 #${selection.projectId}</td>
-                                <td>${selection.studentId}</td>
-                                <td>${selection.selectTime}</td>
-                                <td>
-                                    <span class="badge badge-${selection.status}">
-                                        ${selection.status == 'pending' ? '待审核' : selection.status == 'approved' ? '已批准' : selection.status == 'rejected' ? '已拒绝' : '已取消'}
-                                    </span>
-                                </td>
-                                <td>
-                                    <a href="${pageContext.request.contextPath}/selection/detail?id=${selection.selectionId}" class="btn btn-sm btn-primary">查看</a>
-                                </td>
-                            </tr>
-                        </c:forEach>
+                        <c:choose>
+                            <c:when test="${empty selections}">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                                        暂无选题数据
+                                    </td>
+                                </tr>
+                            </c:when>
+                            <c:otherwise>
+                                <c:forEach var="selection" items="${selections}">
+                                    <tr>
+                                        <td>${selection.projectId}</td>
+                                        <td>${empty selection.projectName ? '课题 #' : selection.projectName}</td>
+                                        <td>${empty selection.studentName ? selection.studentId : selection.studentName}</td>
+                                        <td>${selection.selectTime}</td>
+                                        <td>
+                                            <span class="badge badge-${selection.status}">
+                                                ${selection.status == 'pending' ? '待审核' : selection.status == 'approved' ? '已批准' : selection.status == 'rejected' ? '已拒绝' : '已取消'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="${pageContext.request.contextPath}/selection/detail?id=${selection.selectionId}" class="btn btn-sm btn-primary">查看</a>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                            </c:otherwise>
+                        </c:choose>
                     </tbody>
                 </table>
             </div>

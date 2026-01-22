@@ -76,25 +76,36 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <c:forEach var="project" items="${projects}">
-                            <tr>
-                                <td>${project.projectId}</td>
-                                <td>${project.title}</td>
-                                <td>教师ID: ${project.teacherId}</td>
-                                <td>${project.category}</td>
-                                <td>${project.difficulty == 'easy' ? '简单' : project.difficulty == 'medium' ? '中等' : '困难'}</td>
-                                <td>${project.currentStudents}/${project.maxStudents}</td>
-                                <td>
-                                    <span class="badge badge-${project.status}">
-                                        ${project.status == 'draft' ? '草稿' : project.status == 'published' ? '已发布' : project.status == 'closed' ? '已关闭' : '已完成'}
-                                    </span>
-                                </td>
-                                <td>
-                                    <a href="${pageContext.request.contextPath}/project/detail?id=${project.projectId}" class="btn btn-sm btn-primary">查看</a>
-                                    <a href="${pageContext.request.contextPath}/project/delete?id=${project.projectId}" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除吗？')">删除</a>
-                                </td>
-                            </tr>
-                        </c:forEach>
+                        <c:choose>
+                            <c:when test="${empty projects}">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 40px; color: #999;">
+                                        暂无课题数据
+                                    </td>
+                                </tr>
+                            </c:when>
+                            <c:otherwise>
+                                <c:forEach var="project" items="${projects}">
+                                    <tr>
+                                        <td>${project.projectId}</td>
+                                        <td>${project.title}</td>
+                                        <td>教师ID: ${project.teacherId}</td>
+                                        <td>${project.category}</td>
+                                        <td>${project.difficulty == 'easy' ? '简单' : project.difficulty == 'medium' ? '中等' : '困难'}</td>
+                                        <td>${project.currentStudents}/${project.maxStudents}</td>
+                                        <td>
+                                            <span class="badge badge-${project.status}">
+                                                ${project.status == 'draft' ? '草稿' : project.status == 'published' ? '已发布' : project.status == 'closed' ? '已关闭' : '已完成'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="${pageContext.request.contextPath}/project/detail?id=${project.projectId}" class="btn btn-sm btn-primary">查看</a>
+                                            <a href="${pageContext.request.contextPath}/project/delete?id=${project.projectId}" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除吗？')">删除</a>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                            </c:otherwise>
+                        </c:choose>
                     </tbody>
                 </table>
             </div>
