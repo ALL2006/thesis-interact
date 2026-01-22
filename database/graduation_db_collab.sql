@@ -32,7 +32,7 @@ CREATE TABLE user (
     user_id INT PRIMARY KEY AUTO_INCREMENT COMMENT '用户ID',
     username VARCHAR(50) UNIQUE NOT NULL COMMENT '用户名',
     password VARCHAR(32) NOT NULL COMMENT '密码(MD5加密)',
-    real_name VARCHAR(50) NOT NULL COMMENT '真实姓名',
+    real_name VARCHAR(100) NOT NULL COMMENT '真实姓名',
     role ENUM('admin','teacher','student') NOT NULL COMMENT '角色: admin-管理员, teacher-教师, student-学生',
     major VARCHAR(100) COMMENT '专业',
     class_name VARCHAR(50) COMMENT '班级',
