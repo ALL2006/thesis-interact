@@ -73,35 +73,45 @@ public class ProjectServlet extends HttpServlet {
 
     private void handleList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String teacherIdStr = request.getParameter("teacherId");
-        String status = request.getParameter("status");
-        String category = request.getParameter("category");
-        String pageStr = request.getParameter("page");
-        String pageSizeStr = request.getParameter("pageSize");
-
-        int page = pageStr != null ? Integer.parseInt(pageStr) : 1;
-        int pageSize = pageSizeStr != null ? Integer.parseInt(pageSizeStr) : 10;
-
+        System.out.println("========== ProjectServlet.handleList ==========");
         try {
             List<Project> projects;
 
+            String teacherIdStr = request.getParameter("teacherId");
+            String status = request.getParameter("status");
+            String category = request.getParameter("category");
+            String pageStr = request.getParameter("page");
+            String pageSizeStr = request.getParameter("pageSize");
+
+            int page = pageStr != null ? Integer.parseInt(pageStr) : 1;
+            int pageSize = pageSizeStr != null ? Integer.parseInt(pageSizeStr) : 10;
+
+            String userRole = (String) request.getSession().getAttribute("role");
+            System.out.println("角色: " + userRole);
+            System.out.println("教师ID参数: " + teacherIdStr);
+            System.out.println("状态参数: " + status);
+
             if (teacherIdStr != null && !teacherIdStr.isEmpty()) {
                 // 教师查看自己的课题
+                System.out.println("查询教师课题...");
                 projects = projectDAO.findByTeacherId(Integer.parseInt(teacherIdStr));
             } else if ("published".equals(status)) {
                 // 学生查看已发布的可选题
+                System.out.println("查询已发布课题...");
                 projects = projectDAO.findAvailable();
             } else {
                 // 管理员查看所有课题
+                System.out.println("查询所有课题（分页）...");
                 projects = projectDAO.findByPage(page, pageSize);
             }
 
+            System.out.println("查询到 " + projects.size() + " 条课题记录");
             request.setAttribute("projects", projects);
             request.setAttribute("page", page);
             request.setAttribute("pageSize", pageSize);
 
             // 根据角色跳转到不同页面
-            String userRole = (String) request.getSession().getAttribute("role");
+            System.out.println("准备跳转到: " + userRole + " 的课题列表页面");
             if ("admin".equals(userRole)) {
                 request.getRequestDispatcher("/pages/admin/project-list.jsp").forward(request, response);
             } else if ("teacher".equals(userRole)) {
@@ -110,7 +120,10 @@ public class ProjectServlet extends HttpServlet {
                 request.getRequestDispatcher("/pages/student/project-list.jsp").forward(request, response);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("========== ProjectServlet 错误 ==========");
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
             request.setAttribute("error", "查询失败：" + e.getMessage());
             request.getRequestDispatcher("/pages/error/500.jsp").forward(request, response);
         }

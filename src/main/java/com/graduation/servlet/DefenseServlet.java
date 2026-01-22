@@ -68,21 +68,29 @@ public class DefenseServlet extends HttpServlet {
 
     private void handleList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        System.out.println("========== DefenseServlet.handleList ==========");
         String status = request.getParameter("status");
+        System.out.println("状态参数: " + status);
 
         try {
             List<Defense> defenseList;
 
             if (status != null && !status.isEmpty()) {
+                System.out.println("按状态查询答辩: " + status);
                 defenseList = defenseDAO.findByStatus(status);
             } else {
+                System.out.println("查询所有答辩...");
                 defenseList = defenseDAO.findAll();
             }
 
+            System.out.println("查询到 " + defenseList.size() + " 条答辩记录");
             request.setAttribute("defenseList", defenseList);
             request.getRequestDispatcher("/pages/admin/defense-list.jsp").forward(request, response);
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("========== DefenseServlet 错误 ==========");
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
             request.setAttribute("error", "查询失败：" + e.getMessage());
             request.getRequestDispatcher("/pages/error/500.jsp").forward(request, response);
         }

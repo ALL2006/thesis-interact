@@ -70,11 +70,20 @@ public class SelectionServlet extends HttpServlet {
 
     private void handleList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        System.out.println("========== SelectionServlet.handleList ==========");
         try {
-            List<Selection> selections = selectionDAO.findAll();
-            request.setAttribute("selections", selections);
+            List<Selection> selections;
 
             String userRole = (String) request.getSession().getAttribute("role");
+            System.out.println("角色: " + userRole);
+
+            System.out.println("查询所有选题...");
+            selections = selectionDAO.findAll();
+
+            System.out.println("查询到 " + selections.size() + " 条选题记录");
+            request.setAttribute("selections", selections);
+
+            System.out.println("准备跳转到: " + userRole + " 的选题列表页面");
             if ("admin".equals(userRole)) {
                 request.getRequestDispatcher("/pages/admin/selection-list.jsp").forward(request, response);
             } else if ("teacher".equals(userRole)) {
@@ -83,7 +92,10 @@ public class SelectionServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/pages/index.jsp");
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("========== SelectionServlet 错误 ==========");
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
             request.setAttribute("error", "查询失败：" + e.getMessage());
             request.getRequestDispatcher("/pages/error/500.jsp").forward(request, response);
         }
