@@ -24,6 +24,13 @@ public class ProjectServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String pathInfo = request.getPathInfo();
+        String requestURI = request.getRequestURI();
+        String queryString = request.getQueryString();
+        System.out.println("========== ProjectServlet.doGet ==========");
+        System.out.println("请求URI: " + requestURI);
+        System.out.println("PathInfo: [" + pathInfo + "]");
+        System.out.println("QueryString: " + queryString);
+
         if (pathInfo == null) pathInfo = "";
 
         switch (pathInfo) {
@@ -40,6 +47,9 @@ public class ProjectServlet extends HttpServlet {
                 showEditForm(request, response);
                 break;
             default:
+                System.out.println("========== 404 NOT FOUND ==========");
+                System.out.println("未匹配的路径: [" + pathInfo + "]");
+                System.out.println("可用路径: /list, /detail, /add, /edit");
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
@@ -48,6 +58,13 @@ public class ProjectServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String pathInfo = request.getPathInfo();
+        String requestURI = request.getRequestURI();
+        String queryString = request.getQueryString();
+        System.out.println("========== ProjectServlet.doPost ==========");
+        System.out.println("请求URI: " + requestURI);
+        System.out.println("PathInfo: [" + pathInfo + "]");
+        System.out.println("QueryString: " + queryString);
+
         if (pathInfo == null) pathInfo = "";
 
         switch (pathInfo) {
@@ -67,6 +84,9 @@ public class ProjectServlet extends HttpServlet {
                 handleClose(request, response);
                 break;
             default:
+                System.out.println("========== 404 NOT FOUND ==========");
+                System.out.println("未匹配的路径: [" + pathInfo + "]");
+                System.out.println("可用路径: /add, /edit, /delete, /publish, /close");
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
@@ -131,24 +151,43 @@ public class ProjectServlet extends HttpServlet {
 
     private void handleDetail(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        System.out.println("========== ProjectServlet.handleDetail ==========");
         String projectIdStr = request.getParameter("id");
+        System.out.println("课题ID参数: " + projectIdStr);
+
         if (projectIdStr == null || projectIdStr.isEmpty()) {
+            System.out.println("错误：课题ID参数为空");
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
             return;
         }
 
         try {
-            Project project = projectDAO.findById(Integer.parseInt(projectIdStr));
+            int projectId = Integer.parseInt(projectIdStr);
+            System.out.println("查询课题ID: " + projectId);
+
+            Project project = projectDAO.findById(projectId);
             if (project == null) {
+                System.out.println("错误：课题记录不存在，ID=" + projectId);
                 request.setAttribute("error", "课题不存在");
                 request.getRequestDispatcher("/pages/error/404.jsp").forward(request, response);
                 return;
             }
 
+            System.out.println("查询成功，课题信息: " + project);
             request.setAttribute("project", project);
             request.getRequestDispatcher("/pages/common/project-detail.jsp").forward(request, response);
+        } catch (NumberFormatException e) {
+            System.out.println("错误：课题ID格式不正确 - " + projectIdStr);
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
+            request.setAttribute("error", "课题ID格式不正确");
+            request.getRequestDispatcher("/pages/error/500.jsp").forward(request, response);
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("========== ProjectServlet.handleDetail 错误 ==========");
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
             request.setAttribute("error", "查询失败：" + e.getMessage());
             request.getRequestDispatcher("/pages/error/500.jsp").forward(request, response);
         }
@@ -239,17 +278,42 @@ public class ProjectServlet extends HttpServlet {
 
     private void handleDelete(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        System.out.println("========== ProjectServlet.handleDelete ==========");
         String projectIdStr = request.getParameter("id");
+        System.out.println("课题ID参数: " + projectIdStr);
+
         if (projectIdStr == null || projectIdStr.isEmpty()) {
+            System.out.println("错误：课题ID参数为空");
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
             return;
         }
 
         try {
-            projectDAO.delete(Integer.parseInt(projectIdStr));
+            int projectId = Integer.parseInt(projectIdStr);
+            System.out.println("删除课题ID: " + projectId);
+
+            // 先查询是否存在
+            Project project = projectDAO.findById(projectId);
+            if (project == null) {
+                System.out.println("警告：课题记录不存在，ID=" + projectId);
+            } else {
+                System.out.println("准备删除的课题: " + project);
+            }
+
+            projectDAO.delete(projectId);
+            System.out.println("删除成功，ID=" + projectId);
             response.sendRedirect(request.getContextPath() + "/project/list?success=删除成功");
+        } catch (NumberFormatException e) {
+            System.out.println("错误：课题ID格式不正确 - " + projectIdStr);
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
+            response.sendRedirect(request.getContextPath() + "/project/list?error=ID格式不正确");
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("========== ProjectServlet.handleDelete 错误 ==========");
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
             response.sendRedirect(request.getContextPath() + "/project/list?error=" + e.getMessage());
         }
     }

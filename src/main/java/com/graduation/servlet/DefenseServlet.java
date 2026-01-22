@@ -25,6 +25,13 @@ public class DefenseServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String pathInfo = request.getPathInfo();
+        String requestURI = request.getRequestURI();
+        String queryString = request.getQueryString();
+        System.out.println("========== DefenseServlet.doGet ==========");
+        System.out.println("请求URI: " + requestURI);
+        System.out.println("PathInfo: [" + pathInfo + "]");
+        System.out.println("QueryString: " + queryString);
+
         if (pathInfo == null) pathInfo = "";
 
         switch (pathInfo) {
@@ -41,6 +48,9 @@ public class DefenseServlet extends HttpServlet {
                 showScoreForm(request, response);
                 break;
             default:
+                System.out.println("========== 404 NOT FOUND ==========");
+                System.out.println("未匹配的路径: [" + pathInfo + "]");
+                System.out.println("可用路径: /list, /detail, /schedule, /score");
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
@@ -49,6 +59,13 @@ public class DefenseServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String pathInfo = request.getPathInfo();
+        String requestURI = request.getRequestURI();
+        String queryString = request.getQueryString();
+        System.out.println("========== DefenseServlet.doPost ==========");
+        System.out.println("请求URI: " + requestURI);
+        System.out.println("PathInfo: [" + pathInfo + "]");
+        System.out.println("QueryString: " + queryString);
+
         if (pathInfo == null) pathInfo = "";
 
         switch (pathInfo) {
@@ -62,6 +79,9 @@ public class DefenseServlet extends HttpServlet {
                 handleDelete(request, response);
                 break;
             default:
+                System.out.println("========== 404 NOT FOUND ==========");
+                System.out.println("未匹配的路径: [" + pathInfo + "]");
+                System.out.println("可用路径: /schedule, /score, /delete");
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
@@ -98,24 +118,43 @@ public class DefenseServlet extends HttpServlet {
 
     private void handleDetail(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        System.out.println("========== DefenseServlet.handleDetail ==========");
         String defenseIdStr = request.getParameter("id");
+        System.out.println("答辩ID参数: " + defenseIdStr);
+
         if (defenseIdStr == null || defenseIdStr.isEmpty()) {
+            System.out.println("错误：答辩ID参数为空");
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
             return;
         }
 
         try {
-            Defense defense = defenseDAO.findById(Integer.parseInt(defenseIdStr));
+            int defenseId = Integer.parseInt(defenseIdStr);
+            System.out.println("查询答辩ID: " + defenseId);
+
+            Defense defense = defenseDAO.findById(defenseId);
             if (defense == null) {
+                System.out.println("错误：答辩记录不存在，ID=" + defenseId);
                 request.setAttribute("error", "答辩记录不存在");
                 request.getRequestDispatcher("/pages/error/404.jsp").forward(request, response);
                 return;
             }
 
+            System.out.println("查询成功，答辩信息: " + defense);
             request.setAttribute("defense", defense);
             request.getRequestDispatcher("/pages/common/defense-detail.jsp").forward(request, response);
+        } catch (NumberFormatException e) {
+            System.out.println("错误：答辩ID格式不正确 - " + defenseIdStr);
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
+            request.setAttribute("error", "答辩ID格式不正确");
+            request.getRequestDispatcher("/pages/error/500.jsp").forward(request, response);
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("========== DefenseServlet.handleDetail 错误 ==========");
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
             request.setAttribute("error", "查询失败：" + e.getMessage());
             request.getRequestDispatcher("/pages/error/500.jsp").forward(request, response);
         }
@@ -221,17 +260,42 @@ public class DefenseServlet extends HttpServlet {
 
     private void handleDelete(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        System.out.println("========== DefenseServlet.handleDelete ==========");
         String defenseIdStr = request.getParameter("id");
+        System.out.println("答辩ID参数: " + defenseIdStr);
+
         if (defenseIdStr == null || defenseIdStr.isEmpty()) {
+            System.out.println("错误：答辩ID参数为空");
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
             return;
         }
 
         try {
-            defenseDAO.delete(Integer.parseInt(defenseIdStr));
+            int defenseId = Integer.parseInt(defenseIdStr);
+            System.out.println("删除答辩ID: " + defenseId);
+
+            // 先查询是否存在
+            Defense defense = defenseDAO.findById(defenseId);
+            if (defense == null) {
+                System.out.println("警告：答辩记录不存在，ID=" + defenseId);
+            } else {
+                System.out.println("准备删除的答辩: " + defense);
+            }
+
+            defenseDAO.delete(defenseId);
+            System.out.println("删除成功，ID=" + defenseId);
             response.sendRedirect(request.getContextPath() + "/defense/list?success=删除成功");
+        } catch (NumberFormatException e) {
+            System.out.println("错误：答辩ID格式不正确 - " + defenseIdStr);
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
+            response.sendRedirect(request.getContextPath() + "/defense/list?error=ID格式不正确");
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("========== DefenseServlet.handleDelete 错误 ==========");
+            System.out.println("异常类型: " + e.getClass().getName());
+            System.out.println("异常消息: " + e.getMessage());
+            e.printStackTrace(System.out);
             response.sendRedirect(request.getContextPath() + "/defense/list?error=" + e.getMessage());
         }
     }
