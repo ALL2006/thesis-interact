@@ -12,6 +12,20 @@ COLLATE utf8mb4_unicode_ci;
 USE graduation_db_collab;
 
 -- =============================================
+-- 删除已存在的表（按依赖顺序）
+-- =============================================
+DROP TABLE IF EXISTS group_member;
+DROP TABLE IF EXISTS project_group;
+DROP TABLE IF EXISTS appointment;
+DROP TABLE IF EXISTS forum_post;
+DROP TABLE IF EXISTS document;
+DROP TABLE IF EXISTS defense;
+DROP TABLE IF EXISTS progress;
+DROP TABLE IF EXISTS selection;
+DROP TABLE IF EXISTS project;
+DROP TABLE IF EXISTS user;
+
+-- =============================================
 -- 用户表
 -- =============================================
 CREATE TABLE user (
