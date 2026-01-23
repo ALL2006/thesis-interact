@@ -100,7 +100,9 @@
                                         </td>
                                         <td>
                                             <a href="${pageContext.request.contextPath}/project/detail?id=${project.projectId}" class="btn btn-sm btn-primary">查看</a>
-                                            <a href="${pageContext.request.contextPath}/project/delete?id=${project.projectId}" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除吗？')">删除</a>
+                                            <form method="POST" action="${pageContext.request.contextPath}/project/delete?id=${project.projectId}" style="display: inline;" onsubmit="return confirm('确定要删除吗？');">
+                                                <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                                            </form>
                                         </td>
                                     </tr>
                                 </c:forEach>
